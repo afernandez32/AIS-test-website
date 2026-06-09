@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIS — Clarity to automate smarter.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #07001f;
+      --bg2:     #0b0528;
+      --panel:   rgba(255,255,255,0.03);
+      --bdr:     rgba(255,255,255,0.09);
+      --bdr2:    rgba(255,255,255,0.05);
+      --blue:    #0090FF;
+      --blue2:   #33AAFF;
+      --teal:    #00CDE0;
+      --orange:  #FF7830;
+      --green:   #3dfd98;
+      --white:   #FFFFFF;
+      --muted:   rgba(255,255,255,0.52);
+      --dim:     rgba(255,255,255,0.28);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem; line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── NAV ──────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: 68px; padding: 0 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(7,0,31,0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--bdr2);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 11px;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .nav-logo-img { height: 34px; width: auto; object-fit: contain; display: block; }
+    .nav-logo-name {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 15px; font-weight: 700; color: var(--white);
+      letter-spacing: 0.06em;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 38px; list-style: none;
+    }
+    .nav-links a {
+      font-size: 14px; font-weight: 500;
+      color: var(--muted); text-decoration: none;
+      transition: color 0.18s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-right { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
+    .nav-signin {
+      font-size: 14px; font-weight: 500;
+      color: var(--muted); text-decoration: none;
+      transition: color 0.18s;
+    }
+    .nav-signin:hover { color: var(--white); }
+    .btn-nav {
+      display: inline-flex; align-items: center;
+      font-size: 13.5px; font-weight: 600;
+      color: var(--bg);
+      background: var(--white);
+      padding: 9px 22px; border-radius: 100px;
+      text-decoration: none; cursor: pointer;
+      transition: opacity 0.18s, transform 0.18s;
+      white-space: nowrap;
+    }
+    .btn-nav:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-nav:active { transform: translateY(0); opacity: 1; }
+
+    /* ── HERO ─────────────────────────────────── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding-top: 148px;
+      overflow: hidden;
+    }
+
+    /* Background glow layers */
+    .hero-glow-top {
+      position: absolute; top: -15%; left: 50%;
+      transform: translateX(-50%);
+      width: 1100px; height: 700px;
+      background: radial-gradient(ellipse 65% 60% at 50% 15%,
+        rgba(0,144,255,0.32) 0%,
+        rgba(90,50,220,0.18) 35%,
+        rgba(110,69,255,0.08) 58%,
+        transparent 78%);
+      pointer-events: none; z-index: 0;
+      filter: blur(2px);
+    }
+    .hero-glow-left {
+      position: absolute; top: 5%; left: -10%;
+      width: 600px; height: 500px;
+      background: radial-gradient(ellipse at center,
+        rgba(90,50,220,0.14) 0%, transparent 68%);
+      pointer-events: none; z-index: 0;
+    }
+    .hero-glow-right {
+      position: absolute; top: 15%; right: -8%;
+      width: 500px; height: 400px;
+      background: radial-gradient(ellipse at center,
+        rgba(0,205,224,0.11) 0%, transparent 68%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* Subtle grid */
+    .hero-grid {
+      position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.028) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, black 0%, transparent 100%);
+    }
+
+    /* Hero content */
+    .hero-content {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; max-width: 900px; padding: 0 28px;
+    }
+
+    /* Badge */
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 12.5px; font-weight: 500;
+      color: var(--dim);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.11);
+      padding: 6px 18px; border-radius: 100px;
+      margin-bottom: 42px;
+      letter-spacing: 0.005em;
+    }
+    .badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 8px rgba(0,144,255,0.8);
+      animation: blink 2.2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+    /* Headline */
+    .hero-h1 {
+      font-size: clamp(52px, 8.5vw, 96px);
+      font-weight: 900; line-height: 1.0;
+      letter-spacing: -0.045em;
+      color: var(--white);
+      margin-bottom: 26px;
+    }
+
+    /* Paragraph */
+    .hero-p {
+      font-size: 16px; font-weight: 400;
+      color: var(--muted);
+      line-height: 1.72;
+      max-width: 520px;
+      margin-bottom: 42px;
+    }
+
+    /* Hero CTA */
+    .btn-hero {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 15.5px; font-weight: 700;
+      color: var(--bg);
+      background: var(--white);
+      padding: 16px 40px; border-radius: 100px;
+      text-decoration: none; cursor: pointer;
+      margin-bottom: 34px;
+      position: relative; overflow: hidden;
+      box-shadow: 0 4px 28px rgba(255,255,255,0.1);
+      transition: opacity 0.18s, transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .btn-hero:hover { opacity: 0.92; transform: translateY(-2px); box-shadow: 0 12px 48px rgba(255,255,255,0.18); }
+    .btn-hero:active { transform: translateY(0); }
+
+    /* Stats row */
+    .hero-stats {
+      display: flex; align-items: center;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 100px;
+      padding: 10px 6px;
+      margin-bottom: 68px;
+    }
+    .hstat {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12.5px; font-weight: 500;
+      color: var(--muted); padding: 0 22px;
+    }
+    .hstat strong { color: var(--white); font-weight: 700; }
+    .hstat-sep { width: 1px; height: 16px; background: rgba(255,255,255,0.13); flex-shrink: 0; }
+
+    /* ── DASHBOARD MOCKUP ─────────────────────── */
+    .dashboard-wrap {
+      position: relative; z-index: 2;
+      width: 100%; max-width: 1020px; padding: 0 24px;
+    }
+    .dashboard-glow-bg {
+      position: absolute; bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 80%; height: 350px;
+      background: radial-gradient(ellipse 70% 80% at 50% 100%,
+        rgba(0,144,255,0.22) 0%,
+        rgba(110,69,255,0.12) 40%,
+        transparent 75%);
+      filter: blur(35px);
+      pointer-events: none; z-index: 0;
+    }
+    .dashboard {
+      position: relative; z-index: 1;
+      background: linear-gradient(160deg, rgba(15,22,50,0.97) 0%, rgba(8,12,32,0.99) 100%);
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 14px 14px 0 0;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(0,144,255,0.07),
+        0 -4px 60px rgba(0,144,255,0.12),
+        0 40px 120px rgba(0,0,0,0.7),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+      display: flex; height: 460px;
+    }
+    /* Fade bottom */
+    .dashboard::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 55%;
+      background: linear-gradient(to bottom, transparent 0%, rgba(7,0,31,0.96) 100%);
+      pointer-events: none; z-index: 10;
+    }
+
+    /* Sidebar */
+    .db-sidebar {
+      width: 196px; min-width: 196px;
+      background: rgba(255,255,255,0.025);
+      border-right: 1px solid rgba(255,255,255,0.06);
+      padding: 22px 14px 22px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .db-logo {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 13px; font-weight: 700; color: var(--white);
+      letter-spacing: 0.08em; padding: 8px 12px 22px;
+    }
+    .db-nav {
+      display: flex; align-items: center; gap: 9px;
+      padding: 9px 12px; border-radius: 7px;
+      font-size: 11.5px; font-weight: 500;
+      color: rgba(255,255,255,0.4); cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+    .db-nav:hover { color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.04); }
+    .db-nav.on { background: rgba(0,144,255,0.14); color: var(--blue); }
+    .db-nav-ico { font-size: 13px; width: 16px; text-align: center; opacity: 0.85; }
+    .db-spacer { flex: 1; }
+    .db-user {
+      display: flex; align-items: center; gap: 9px;
+      padding: 10px 12px; margin-top: 4px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: 11px; color: rgba(255,255,255,0.35);
+    }
+    .db-avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: rgba(0,144,255,0.25); border: 1px solid rgba(0,144,255,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 700; color: var(--blue); flex-shrink: 0;
+    }
+
+    /* Main content */
+    .db-main {
+      flex: 1; padding: 22px 24px;
+      display: flex; flex-direction: column; gap: 18px;
+      overflow: hidden; min-width: 0;
+    }
+    .db-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .db-page-title { font-size: 14px; font-weight: 700; color: var(--white); }
+    .db-meta { font-family: 'Roboto Mono', monospace; font-size: 10px; color: rgba(255,255,255,0.3); }
+    .db-search {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 7px; padding: 7px 14px;
+      font-size: 11px; color: rgba(255,255,255,0.3);
+    }
+
+    /* Metric cards */
+    .db-metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+    .db-metric {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px; padding: 14px 16px;
+    }
+    .db-metric-label { font-size: 9.5px; font-weight: 600; color: rgba(255,255,255,0.38); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+    .db-metric-val { font-size: 22px; font-weight: 900; line-height: 1; margin-bottom: 5px; }
+    .db-metric-val.c-blue { color: var(--blue); }
+    .db-metric-val.c-teal { color: var(--teal); }
+    .db-metric-val.c-orange { color: var(--orange); }
+    .db-metric-val.c-green { color: var(--green); }
+    .db-metric-change { font-family: 'Roboto Mono', monospace; font-size: 9px; color: var(--green); }
+    .db-metric-change.neg { color: #ff6b6b; }
+
+    /* Lower row */
+    .db-lower { display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+    .db-panel {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px; padding: 16px;
+      overflow: hidden;
+    }
+    .db-panel-title { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.45); letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 14px; }
+
+    /* Bar chart */
+    .db-bars { display: flex; align-items: flex-end; gap: 7px; height: 72px; }
+    .db-bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 6px; position: relative; }
+    .db-bar.b1 { background: rgba(0,144,255,0.25); }
+    .db-bar.b2 { background: rgba(0,205,224,0.25); }
+    .db-bar.active.b1 { background: var(--blue); }
+    .db-bar.active.b2 { background: var(--teal); }
+    .db-bar-labels { display: flex; gap: 7px; margin-top: 6px; }
+    .db-bar-label { flex: 1; font-family: 'Roboto Mono', monospace; font-size: 8.5px; color: rgba(255,255,255,0.22); text-align: center; }
+
+    /* Activity list */
+    .db-activity { display: flex; flex-direction: column; gap: 0; }
+    .db-act {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .db-act:last-child { border-bottom: none; }
+    .db-act-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .db-act-dot.c-blue { background: var(--blue); box-shadow: 0 0 6px rgba(0,144,255,0.6); }
+    .db-act-dot.c-teal { background: var(--teal); }
+    .db-act-dot.c-orange { background: var(--orange); }
+    .db-act-dot.c-green { background: var(--green); }
+    .db-act-text { font-size: 10.5px; color: rgba(255,255,255,0.5); flex: 1; }
+    .db-act-badge {
+      font-family: 'Roboto Mono', monospace; font-size: 9px;
+      padding: 2px 8px; border-radius: 100px;
+      color: var(--blue); background: rgba(0,144,255,0.1);
+    }
+    .db-act-badge.teal { color: var(--teal); background: rgba(0,205,224,0.1); }
+    .db-act-badge.orange { color: var(--orange); background: rgba(255,120,48,0.1); }
+    .db-act-time { font-family: 'Roboto Mono', monospace; font-size: 9px; color: rgba(255,255,255,0.2); }
+
+    /* ── SECTION BASE ─────────────────────────── */
+    section { position: relative; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 96px 48px; }
+    .s-label {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: 'Roboto Mono', monospace; font-size: 10.5px; font-weight: 500;
+      color: var(--blue); letter-spacing: 0.2em; text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .s-label::before { content:''; width: 20px; height: 1px; background: var(--blue); }
+    .s-h2 {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 900; line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 14px;
+    }
+    .s-p { font-size: 15px; color: var(--muted); line-height: 1.78; max-width: 480px; }
+
+    /* ── FEATURES ─────────────────────────────── */
+    .features { background: var(--bg); border-top: 1px solid var(--bdr2); }
+    .features-header { margin-bottom: 52px; }
+    .features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .fcard {
+      padding: 28px; border: 1px solid var(--bdr2);
+      border-radius: 12px; background: var(--panel);
+      position: relative; overflow: hidden;
+      transition: border-color 0.25s, background 0.25s, transform 0.25s, box-shadow 0.25s;
+    }
+    .fcard::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blue), transparent);
+      opacity: 0; transition: opacity 0.25s;
+    }
+    .fcard:hover { border-color: rgba(0,144,255,0.3); background: rgba(0,144,255,0.04); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 4px 20px rgba(0,144,255,0.09); }
+    .fcard:hover::before { opacity: 1; }
+    .fcard-n { font-family:'Roboto Mono',monospace; font-size:10px; color:rgba(255,255,255,0.22); letter-spacing:0.14em; margin-bottom:16px; }
+    .fcard-ico { font-size: 26px; margin-bottom: 12px; display: block; }
+    .fcard-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
+    .fcard-desc { font-size: 13px; color: var(--muted); line-height: 1.68; }
+    .fcard-pill {
+      display: inline-flex; align-items: center;
+      font-family: 'Roboto Mono', monospace; font-size: 9.5px; font-weight: 500;
+      letter-spacing: 0.08em; padding: 3px 10px; border-radius: 100px;
+      margin-top: 14px;
+    }
+    .pill-b { color: var(--blue2); background: rgba(0,144,255,0.1); }
+    .pill-t { color: var(--teal); background: rgba(0,205,224,0.1); }
+    .pill-o { color: var(--orange); background: rgba(255,120,48,0.1); }
+
+    /* ── STATS BAR ────────────────────────────── */
+    .stats-bar {
+      background: rgba(255,255,255,0.02);
+      border-top: 1px solid var(--bdr2); border-bottom: 1px solid var(--bdr2);
+      overflow: hidden; position: relative;
+    }
+    .stats-bar::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 50% 100% at 20% 50%, rgba(0,144,255,0.08) 0%, transparent 100%),
+        radial-gradient(ellipse 50% 100% at 80% 50%, rgba(0,205,224,0.06) 0%, transparent 100%);
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); position: relative; z-index: 2; }
+    .stat-cell {
+      padding: 52px 36px; text-align: center;
+      border-right: 1px solid var(--bdr2);
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-n {
+      display: block; font-size: clamp(38px,5vw,64px);
+      font-weight: 900; line-height: 1; letter-spacing: -0.04em; margin-bottom: 10px;
+    }
+    .stat-n.nb { color: var(--blue); }
+    .stat-n.nt { color: var(--teal); }
+    .stat-n.no { color: var(--orange); }
+    .stat-n.nw { color: var(--white); }
+    .stat-label { font-family: 'Roboto Mono', monospace; font-size: 10px; font-weight: 500; color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; }
+
+    /* ── TESTIMONIALS ─────────────────────────── */
+    .testimonials { background: var(--bg2); }
+    .testi-hdr { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 48px; flex-wrap: wrap; gap: 20px; }
+    .testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+    .tcard {
+      padding: 28px; border: 1px solid var(--bdr2);
+      border-radius: 12px; background: var(--panel);
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+    }
+    .tcard:hover { border-color: rgba(0,144,255,0.25); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    .tcard-q { font-size: 32px; color: var(--blue); opacity: 0.3; font-family: Georgia,serif; line-height: 1; margin-bottom: 12px; }
+    .tcard-text { font-size: 13.5px; color: var(--muted); line-height: 1.78; margin-bottom: 20px; }
+    .tcard-text strong { color: var(--white); }
+    .tcard-author { display: flex; align-items: center; gap: 12px; }
+    .tcard-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(0,144,255,0.12); border: 1px solid rgba(0,144,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: var(--blue); flex-shrink: 0;
+    }
+    .tcard-name { font-size: 13.5px; font-weight: 700; }
+    .tcard-role { font-family: 'Roboto Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* ── CTA SECTION ──────────────────────────── */
+    .cta-section { background: var(--bg); border-top: 1px solid var(--bdr2); overflow: hidden; }
+    .cta-glow {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      width: 700px; height: 450px;
+      background: radial-gradient(ellipse at center, rgba(0,144,255,0.14) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-inner {
+      position: relative; z-index: 2; text-align: center;
+      padding: 108px 48px; max-width: 760px; margin: 0 auto;
+    }
+    .cta-label { font-family: 'Roboto Mono', monospace; font-size: 10.5px; font-weight: 500; color: var(--teal); letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 20px; }
+    .cta-h2 { font-size: clamp(32px, 5vw, 58px); font-weight: 900; line-height: 1.06; letter-spacing: -0.035em; margin-bottom: 16px; }
+    .cta-p { font-size: 15.5px; color: var(--muted); line-height: 1.75; margin-bottom: 42px; }
+    .cta-btns { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .btn-cta-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 14.5px; font-weight: 700;
+      color: var(--bg); background: var(--white);
+      padding: 14px 34px; border-radius: 100px;
+      text-decoration: none; cursor: pointer;
+      transition: opacity 0.18s, transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-cta-primary:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 8px 36px rgba(255,255,255,0.14); }
+    .btn-cta-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 14.5px; font-weight: 600;
+      color: rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.04);
+      padding: 13px 30px; border-radius: 100px;
+      text-decoration: none; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-cta-secondary:hover { color: var(--white); border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.07); transform: translateY(-2px); }
+
+    /* ── FOOTER ───────────────────────────────── */
+    footer {
+      background: var(--bg); border-top: 1px solid var(--bdr2);
+    }
+    .footer-inner { max-width: 1180px; margin: 0 auto; padding: 54px 48px 34px; }
+    .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 52px; padding-bottom: 40px; border-bottom: 1px solid var(--bdr2); }
+    .footer-brand-logo { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 16px; text-decoration: none; }
+    .footer-brand-logo img { height: 30px; }
+    .footer-brand-logo span { font-family: 'Roboto Mono', monospace; font-size: 14px; font-weight: 700; color: var(--white); letter-spacing: 0.06em; }
+    .footer-brand p { font-size: 13px; color: var(--muted); line-height: 1.75; max-width: 260px; }
+    .fcol h4 { font-family: 'Roboto Mono', monospace; font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.3); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 18px; }
+    .fcol ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .fcol ul a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.18s; }
+    .fcol ul a:hover { color: var(--blue2); }
+    .footer-bot { display: flex; align-items: center; justify-content: space-between; padding-top: 26px; flex-wrap: wrap; gap: 14px; }
+    .footer-copy { font-family: 'Roboto Mono', monospace; font-size: 10px; color: rgba(255,255,255,0.25); letter-spacing: 0.06em; }
+    .footer-social { display: flex; align-items: center; gap: 10px; }
+    .footer-social a {
+      width: 33px; height: 33px; border-radius: 6px; border: 1px solid var(--bdr2);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); text-decoration: none; font-size: 12px;
+      transition: all 0.18s;
+    }
+    .footer-social a:hover { border-color: var(--blue); color: var(--blue); background: rgba(0,144,255,0.08); }
+
+    /* ── SCROLL REVEAL ────────────────────────── */
+    .rv { opacity: 0; transform: translateY(24px); transition: opacity 0.65s cubic-bezier(.4,0,.2,1), transform 0.65s cubic-bezier(.4,0,.2,1); }
+    .rv.on { opacity: 1; transform: translateY(0); }
+    .d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s}
+    .d4{transition-delay:.4s} .d5{transition-delay:.5s} .d6{transition-delay:.6s}
+
+    /* ── RESPONSIVE ───────────────────────────── */
+    @media (max-width: 1024px) {
+      .features-grid { grid-template-columns: repeat(2,1fr); }
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .stat-cell:nth-child(2) { border-right: none; }
+      .stat-cell { border-bottom: 1px solid var(--bdr2); }
+      .stat-cell:nth-child(3),.stat-cell:nth-child(4) { border-bottom: none; }
+      .stat-cell:nth-child(4) { border-right: none; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .db-metrics { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      .wrap { padding: 72px 20px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .testi-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .db-sidebar { display: none; }
+      .hero { padding-top: 110px; }
+      .hero-stats { flex-direction: column; gap: 0; border-radius: 14px; padding: 6px; }
+      .hstat-sep { display: none; }
+      .hstat { padding: 10px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ──────────────────────────────────────────── -->
+<nav>
+  <a href="#" class="nav-logo">
+    <img class="nav-logo-img" src="brand_assets/AIS PNG.png" alt="AIS">
+    <span class="nav-logo-name">AIS</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Why AIS?</a></li>
+    <li><a href="#features">For you?</a></li>
+    <li><a href="#">Blog</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="#" class="nav-signin">Sign in</a>
+    <a href="#" class="btn-nav">Create a free account</a>
+  </div>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-glow-top"></div>
+  <div class="hero-glow-left"></div>
+  <div class="hero-glow-right"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-content">
+    <!-- Badge -->
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Built for automation builders &amp; AI-first businesses.
+    </div>
+
+    <!-- Headline -->
+    <h1 class="hero-h1">Clarity to make<br>better decisions.</h1>
+
+    <!-- Paragraph -->
+    <p class="hero-p">
+      Put your automation to work — what you delegate, what you build, and what you earn. Make smarter decisions, for you and your clients.
+    </p>
+
+    <!-- CTA -->
+    <a href="#" class="btn-hero">Create a free account →</a>
+
+    <!-- Stats -->
+    <div class="hero-stats">
+      <div class="hstat"><strong>10,000+</strong>&nbsp;active members</div>
+      <div class="hstat-sep"></div>
+      <div class="hstat"><strong>500+</strong>&nbsp;templates deployed</div>
+    </div>
+  </div>
+
+  <!-- Dashboard Mockup -->
+  <div class="dashboard-wrap">
+    <div class="dashboard-glow-bg"></div>
+    <div class="dashboard">
+
+      <!-- Sidebar -->
+      <div class="db-sidebar">
+        <div class="db-logo">AIS</div>
+        <div class="db-nav on"><span class="db-nav-ico">⊞</span> Overview</div>
+        <div class="db-nav"><span class="db-nav-ico">⚡</span> Workflows</div>
+        <div class="db-nav"><span class="db-nav-ico">◈</span> Templates</div>
+        <div class="db-nav"><span class="db-nav-ico">📊</span> Analytics</div>
+        <div class="db-nav"><span class="db-nav-ico">👥</span> Team</div>
+        <div class="db-nav"><span class="db-nav-ico">⚙</span> Settings</div>
+        <div class="db-spacer"></div>
+        <div class="db-user">
+          <div class="db-avatar">JR</div>
+          <span>James R.</span>
+        </div>
+      </div>
+
+      <!-- Main area -->
+      <div class="db-main">
+        <div class="db-topbar">
+          <div class="db-page-title">Automation Overview</div>
+          <div class="db-search">🔍&nbsp; Search workflows…</div>
+          <div class="db-meta">June 2025 · All workflows active</div>
+        </div>
+
+        <!-- Metric cards -->
+        <div class="db-metrics">
+          <div class="db-metric">
+            <div class="db-metric-label">Workflows active</div>
+            <div class="db-metric-val c-blue">47</div>
+            <div class="db-metric-change">↑ +12 this week</div>
+          </div>
+          <div class="db-metric">
+            <div class="db-metric-label">Tasks automated</div>
+            <div class="db-metric-val c-teal">12,340</div>
+            <div class="db-metric-change">↑ +8.4% vs last week</div>
+          </div>
+          <div class="db-metric">
+            <div class="db-metric-label">Time saved</div>
+            <div class="db-metric-val c-orange">128 hrs</div>
+            <div class="db-metric-change">↑ This month</div>
+          </div>
+          <div class="db-metric">
+            <div class="db-metric-label">Revenue impact</div>
+            <div class="db-metric-val c-green">$24.5K</div>
+            <div class="db-metric-change">↑ +31% MoM</div>
+          </div>
+        </div>
+
+        <!-- Lower panels -->
+        <div class="db-lower">
+          <!-- Bar chart -->
+          <div class="db-panel">
+            <div class="db-panel-title">Workflow runs — last 7 days</div>
+            <div class="db-bars">
+              <div class="db-bar b1" style="height:38%"></div>
+              <div class="db-bar b2" style="height:52%"></div>
+              <div class="db-bar b1" style="height:46%"></div>
+              <div class="db-bar b1" style="height:68%"></div>
+              <div class="db-bar b1 active" style="height:82%"></div>
+              <div class="db-bar b2 active" style="height:94%"></div>
+              <div class="db-bar b2" style="height:76%"></div>
+            </div>
+            <div class="db-bar-labels">
+              <div class="db-bar-label">Mon</div>
+              <div class="db-bar-label">Tue</div>
+              <div class="db-bar-label">Wed</div>
+              <div class="db-bar-label">Thu</div>
+              <div class="db-bar-label">Fri</div>
+              <div class="db-bar-label">Sat</div>
+              <div class="db-bar-label">Sun</div>
+            </div>
+          </div>
+
+          <!-- Activity list -->
+          <div class="db-panel">
+            <div class="db-panel-title">Recent activity</div>
+            <div class="db-activity">
+              <div class="db-act">
+                <div class="db-act-dot c-blue"></div>
+                <div class="db-act-text">Lead gen workflow ran</div>
+                <div class="db-act-badge">success</div>
+                <div class="db-act-time">2m</div>
+              </div>
+              <div class="db-act">
+                <div class="db-act-dot c-teal"></div>
+                <div class="db-act-text">Weekly report → Slack</div>
+                <div class="db-act-badge teal">sent</div>
+                <div class="db-act-time">14m</div>
+              </div>
+              <div class="db-act">
+                <div class="db-act-dot c-orange"></div>
+                <div class="db-act-text">CRM sync complete</div>
+                <div class="db-act-badge orange">sync</div>
+                <div class="db-act-time">1h</div>
+              </div>
+              <div class="db-act">
+                <div class="db-act-dot c-green"></div>
+                <div class="db-act-text">Invoice auto-generated</div>
+                <div class="db-act-badge">done</div>
+                <div class="db-act-time">3h</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ──────────────────────────────────────── -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="features-header rv">
+      <span class="s-label">What You Get</span>
+      <h2 class="s-h2">Everything you need<br>to automate at scale</h2>
+      <p class="s-p">A complete ecosystem of resources, tools, and people to take your automation to the next level.</p>
+    </div>
+    <div class="features-grid">
+      <div class="fcard rv">
+        <div class="fcard-n">01 / 06</div>
+        <span class="fcard-ico">📚</span>
+        <div class="fcard-title">Automation Template Library</div>
+        <div class="fcard-desc">Browse 500+ battle-tested templates for n8n, Make, Zapier, and custom AI pipelines. Deploy in minutes.</div>
+        <span class="fcard-pill pill-b">500+ Templates</span>
+      </div>
+      <div class="fcard rv d1">
+        <div class="fcard-n">02 / 06</div>
+        <span class="fcard-ico">🎙️</span>
+        <div class="fcard-title">Live Expert Sessions</div>
+        <div class="fcard-desc">Weekly live workshops with automation experts covering the latest AI tools, strategies, and implementations.</div>
+        <span class="fcard-pill pill-t">Weekly Calls</span>
+      </div>
+      <div class="fcard rv d2">
+        <div class="fcard-n">03 / 06</div>
+        <span class="fcard-ico">💬</span>
+        <div class="fcard-title">Private Community Forum</div>
+        <div class="fcard-desc">Get answers, share wins, and collaborate with thousands of members working on automation projects daily.</div>
+        <span class="fcard-pill pill-b">10K+ Members</span>
+      </div>
+      <div class="fcard rv d3">
+        <div class="fcard-n">04 / 06</div>
+        <span class="fcard-ico">🎓</span>
+        <div class="fcard-title">Structured Learning Paths</div>
+        <div class="fcard-desc">From beginner to advanced — curated paths that take you from zero to building complex AI agents.</div>
+        <span class="fcard-pill pill-o">Self-Paced</span>
+      </div>
+      <div class="fcard rv d4">
+        <div class="fcard-n">05 / 06</div>
+        <span class="fcard-ico">🛠️</span>
+        <div class="fcard-title">Tool Stack Reviews</div>
+        <div class="fcard-desc">Unbiased reviews of every major automation tool so you invest in the right stack for your use case.</div>
+        <span class="fcard-pill pill-t">Unbiased</span>
+      </div>
+      <div class="fcard rv d5">
+        <div class="fcard-n">06 / 06</div>
+        <span class="fcard-ico">🤝</span>
+        <div class="fcard-title">Accountability Groups</div>
+        <div class="fcard-desc">Get matched with small pods of 4–6 builders working toward similar goals. Ship faster together.</div>
+        <span class="fcard-pill pill-b">Small Groups</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS BAR ──────────────────────────────────────── -->
+<section class="stats-bar">
+  <div class="stats-grid">
+    <div class="stat-cell rv"><span class="stat-n nb" data-count="10000" data-fmt="K+">10K+</span><span class="stat-label">Active Members</span></div>
+    <div class="stat-cell rv d1"><span class="stat-n nt" data-count="500" data-fmt="+">500+</span><span class="stat-label">Templates in Library</span></div>
+    <div class="stat-cell rv d2"><span class="stat-n no" data-count="12" data-fmt="">12</span><span class="stat-label">Live Sessions / Month</span></div>
+    <div class="stat-cell rv d3"><span class="stat-n nw" data-count="50" data-fmt="+">50+</span><span class="stat-label">Countries Represented</span></div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ───────────────────────────────────── -->
+<section class="testimonials">
+  <div class="wrap">
+    <div class="testi-hdr">
+      <div class="rv">
+        <span class="s-label">Member Stories</span>
+        <h2 class="s-h2">Real results from<br>real members</h2>
+      </div>
+      <a href="#" class="btn-cta-secondary rv">See all stories →</a>
+    </div>
+    <div class="testi-grid">
+      <div class="tcard rv">
+        <div class="tcard-q">"</div>
+        <p class="tcard-text">AIS completely changed how I run my agency. I implemented the <strong>client onboarding automation template</strong> and saved 8 hours a week immediately. The ROI was insane.</p>
+        <div class="tcard-author">
+          <div class="tcard-avatar">JR</div>
+          <div>
+            <div class="tcard-name">James Rodríguez</div>
+            <div class="tcard-role">Marketing Agency Owner · Austin, TX</div>
+          </div>
+        </div>
+      </div>
+      <div class="tcard rv d2">
+        <div class="tcard-q">"</div>
+        <p class="tcard-text">I came in knowing zero about n8n. Within 30 days I had <strong>automated my entire lead generation pipeline</strong>. The community is incredibly supportive and the templates just work.</p>
+        <div class="tcard-author">
+          <div class="tcard-avatar">SK</div>
+          <div>
+            <div class="tcard-name">Sarah Kim</div>
+            <div class="tcard-role">E-commerce Founder · London, UK</div>
+          </div>
+        </div>
+      </div>
+      <div class="tcard rv d4">
+        <div class="tcard-q">"</div>
+        <p class="tcard-text">The weekly live calls alone are worth the membership. I get direct feedback from <strong>people doing this at real scale</strong>. Absolutely invaluable.</p>
+        <div class="tcard-author">
+          <div class="tcard-avatar">MP</div>
+          <div>
+            <div class="tcard-name">Marcus Papadopoulos</div>
+            <div class="tcard-role">SaaS Founder · Berlin, Germany</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FINAL CTA ──────────────────────────────────────── -->
+<section class="cta-section">
+  <div class="cta-glow"></div>
+  <div class="cta-inner">
+    <div class="cta-label rv">Join 10,000+ builders →</div>
+    <h2 class="cta-h2 rv d1">Stop doing manually<br>what AI can do for you.</h2>
+    <p class="cta-p rv d2">The future belongs to those who automate. Join the AI Automation Society today and start building systems that work while you sleep.</p>
+    <div class="cta-btns rv d3">
+      <a href="#" class="btn-cta-primary">⚡ Create free account</a>
+      <a href="#" class="btn-cta-secondary">Learn more about AIS</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#" class="footer-brand-logo">
+          <img src="brand_assets/AIS PNG.png" alt="AIS">
+          <span>AIS</span>
+        </a>
+        <p>The world's most active community for AI automation builders. Learn, build, and connect with thousands of professionals automating their work.</p>
+      </div>
+      <div class="fcol">
+        <h4>Community</h4>
+        <ul>
+          <li><a href="#">About AIS</a></li>
+          <li><a href="#">Member Stories</a></li>
+          <li><a href="#">Upcoming Events</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+      <div class="fcol">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Template Library</a></li>
+          <li><a href="#">Learning Paths</a></li>
+          <li><a href="#">Tool Reviews</a></li>
+          <li><a href="#">Documentation</a></li>
+        </ul>
+      </div>
+      <div class="fcol">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">Partnerships</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bot">
+      <span class="footer-copy">© 2025 AI Automation Society. All rights reserved.</span>
+      <div class="footer-social">
+        <a href="#" aria-label="X">𝕏</a>
+        <a href="#" aria-label="LinkedIn">in</a>
+        <a href="#" aria-label="YouTube">▶</a>
+        <a href="#" aria-label="Discord">◈</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* Intersection observer for reveal + counters */
+const rvObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.rv').forEach(el => rvObs.observe(el));
+
+/* Counters on stats bar */
+const started = new WeakSet();
+const cntObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !started.has(e.target)) {
+      started.add(e.target);
+      const el = e.target;
+      const target = parseInt(el.dataset.count);
+      const fmt = el.dataset.fmt || '';
+      const dur = 1800;
+      const t0 = performance.now();
+      function tick(now) {
+        const p = Math.min((now - t0) / dur, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const v = Math.floor(target * ease);
+        el.textContent = fmt === 'K+' ? Math.floor(v/1000) + 'K+' : v + fmt;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.stats-bar [data-count]').forEach(el => cntObs.observe(el));
+</script>
+</body>
+</html>
